@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<title>АТАМЕРЕК БЕКО</title>
+
+<style>
+body {
+    background:#0f2027;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+}
+
+h1 {
+    color:gold;
+}
+
+.card {
+    background:#1e1e1e;
+    margin:15px;
+    padding:15px;
+    border-radius:15px;
+    width:280px;
+    display:inline-block;
+    box-shadow:0 0 15px black;
+}
+
+.card img {
+    width:100%;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+button {
+    padding:10px;
+    margin:5px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.start {background:green;color:white;}
+.stop {background:red;color:white;}
+
+.big {font-size:22px;color:gold;}
+
+#report {
+    margin-top:30px;
+    background:black;
+    padding:20px;
+    border-radius:15px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>АТАМЕРЕК БЕКО</h1>
+
+<!-- БИЛЬЯРД 1 -->
+<div class="card">
+<img src="https://images.unsplash.com/photo-1563986768494-4dee2763ff3f">
+<h2>Бильярд 1</h2>
+<button class="start" onclick="startTimer(0,3.33)">Старт</button>
+<button class="stop" onclick="stopTimer(0,3.33,'Бильярд 1')">Стоп</button>
+<div id="r0"></div>
+</div>
+
+<!-- БИЛЬЯРД 2 -->
+<div class="card">
+<img src="https://images.unsplash.com/photo-1563986768494-4dee2763ff3f">
+<h2>Бильярд 2</h2>
+<button class="start" onclick="startTimer(1,3.33)">Старт</button>
+<button class="stop" onclick="stopTimer(1,3.33,'Бильярд 2')">Стоп</button>
+<div id="r1"></div>
+</div>
+
+<!-- БИЛЬЯРД 3 -->
+<div class="card">
+<img src="https://images.unsplash.com/photo-1563986768494-4dee2763ff3f">
+<h2>Бильярд 3</h2>
+<button class="start" onclick="startTimer(2,3.33)">Старт</button>
+<button class="stop" onclick="stopTimer(2,3.33,'Бильярд 3')">Стоп</button>
+<div id="r2"></div>
+</div>
+
+<!-- ТЕННИС -->
+<div class="card">
+<img src="https://images.unsplash.com/photo-1595433562696-8fda7c2c6c44">
+<h2>Теннис</h2>
+<button class="start" onclick="startTimer(3,2.5)">Старт</button>
+<button class="stop" onclick="stopTimer(3,2.5,'Теннис')">Стоп</button>
+<div id="r3"></div>
+</div>
+
+<!-- ОТЧЁТ -->
+<div id="report">
+<h2>📊 КҮНДҮК ОТЧЁТ</h2>
+<div id="reportList"></div>
+<h3 id="dayTotal">ЖАЛПЫ: 0 сом</h3>
+<button onclick="clearReport()">ТАЗАЛОО</button>
+</div>
+
+<script>
+var timers = [];
+
+// СТАРТ
+function startTimer(i, price){
+    localStorage.setItem("start"+i, Date.now());
+    timers[i] = setInterval(function(){
+        updateTimer(i, price);
+    }, 1000);
+}
+
+// UPDATE
+function updateTimer(i, price){
+    var start = localStorage.getItem("start"+i);
+    if(!start) return;
+
+    var diff = (Date.now() - start) / 60000;
+    var money = diff * price;
+
+    document.getElementById("r"+i).innerHTML =
+        "Убакыт: " + diff.toFixed(1) + " мин<br>Акча: " + money.toFixed(2) + " сом";
+}
+
+// СТОП
+function stopTimer(i, price, name){
+    clearInterval(timers[i]);
+
+    var start = localStorage.getItem("start"+i);
+    if(!start) return;
+
+    var diff = (Date.now() - start) / 60000;
+    var money = diff * price;
+
+    localStorage.removeItem("start"+i);
+
+    document.getElementById("r"+i).innerHTML =
+        "<div class='big'>" + money.toFixed(2) + " сом</div>";
+
+    saveReport(name, money);
+}
+
+// ОТЧЁТКО САКТОО
+function saveReport(name, money){
+    var report = JSON.parse(localStorage.getItem("report") || "[]");
+
+    var now = new Date();
+    var time = now.toLocaleTimeString();
+
+    report.push({
+        name: name,
+        money: money,
+        time: time
+    });
+
+    localStorage.setItem("report", JSON.stringify(report));
+    showReport();
+}
+
+// КӨРСӨТҮҮ
+function showReport(){
+    var report = JSON.parse(localStorage.getItem("report") || "[]");
+    var html = "";
+    var sum = 0;
+
+    for(var i=0;i<report.length;i++){
+        html += report[i].time + " - " + report[i].name + ": " + report[i].money.toFixed(2) + " сом<br>";
+        sum += report[i].money;
+    }
+
+    document.getElementById("reportList").innerHTML = html;
+    document.getElementById("dayTotal").innerHTML = "ЖАЛПЫ: " + sum.toFixed(2) + " сом";
+}
+
+// ТАЗАЛОО
+function clearReport(){
+    localStorage.removeItem("report");
+    showReport();
+}
+
+// АЧКАНДА
+window.onload = function(){
+    showReport();
+
+    for(var i=0;i<4;i++){
+        var start = localStorage.getItem("start"+i);
+        if(start){
+            var price = (i == 3) ? 2.5 : 3.33;
+            timers[i] = setInterval((function(i,p){
+                return function(){
+                    updateTimer(i,p);
+                }
+            })(i,price),1000);
+        }
+    }
+}
+</script>
+
+</body>
+</html>
